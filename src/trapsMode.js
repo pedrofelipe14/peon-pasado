@@ -191,6 +191,12 @@ export function createTraps({ setBoard, shapes, store, sfx }, el) {
 
   return {
     onMove,
+    /** Abre una trampa concreta (desde el explorador). */
+    openTrap(id) {
+      st.pick = 0;
+      open(id);
+      render();
+    },
     show() {
       if (st.run) draw(st.run.myTurn && !st.busy);
       else background();

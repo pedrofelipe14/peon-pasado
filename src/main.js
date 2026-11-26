@@ -14,6 +14,7 @@ import { drawGraph, graphPlyAt } from './graph.js';
 import { mistakesFromGame } from './puzzles.js';
 import { initTrainer, saveMine } from './trainer.js';
 import { transitionSound, soundOn, setSound } from './sound.js';
+import { nameEs } from './openingNames.js';
 
 const $ = (sel) => document.querySelector(sel);
 const DEPTHS = {
@@ -301,7 +302,7 @@ function renderExplain() {
   const p = state.ply;
   const pos = state.positions[p];
   if (p === 0) {
-    const name = state.opening ? `<p class="muted">${esc(state.opening.eco)} · ${esc(state.opening.name)}</p>` : '';
+    const name = state.opening ? `<p class="muted" title="${esc(state.opening.name)}">${esc(state.opening.eco)} · ${esc(nameEs(state.opening.name))}</p>` : '';
     const ready = state.results.length && state.results.every(Boolean);
     el.innerHTML = `<div class="ex-head"><span>Posición inicial</span>${evalChip(pos.fen, bestScore(pos))}</div>${name}
       <p>${ready ? 'Toca <b>▶</b> o usa la flecha → para ir jugada por jugada, o salta directo a un momento clave.' : 'Mientras se analiza, ya puedes recorrer la partida.'}</p>
@@ -316,7 +317,7 @@ function renderExplain() {
     return;
   }
   const c = CLASSES[r.cls];
-  const openingName = state.opening && p <= state.opening.ply ? state.opening.name : null;
+  const openingName = state.opening && p <= state.opening.ply ? nameEs(state.opening.name) : null;
   const ex = explainMove(m, r, pre, pos, openingName);
   const who = m.color === 'w' ? 'Blancas' : 'Negras';
   let html = `<div class="ex-head"><i class="badge big" style="--c:${c.color}">${c.symbol}</i><span>${HEADLINE[r.cls](esc(m.san))}</span>${evalChip(pos.fen, bestScore(pos))}</div>`;
@@ -328,6 +329,7 @@ function renderExplain() {
   const showBest = !r.isBest && r.bestUci && !['book', 'forced'].includes(r.cls) && pre.lines?.[0];
   if (showBest) actions.push('<button data-x="best" class="primary">▶ Ver la mejor jugada</button>');
   if (BAD.has(r.cls) && !pos.terminal && pos.lines?.[0]) actions.push('<button data-x="threat">Ver qué podía hacer el rival</button>');
+  if (r.cls === 'book' || state.book.length === p - 1) actions.push('<button data-x="explore" class="ghost">🔎 Ver en el explorador de aperturas</button>');
   if (actions.length) html += `<div class="actions">${actions.join('')}</div>`;
 
   const before = evalWords(toWhite(bestScore(pre), pre.fen));
@@ -387,7 +389,8 @@ function renderSummary(acc) {
     <table class="counts">${rows.join('')}</table>
     ${state.gamePuzzles.length ? `<button class="practice primary" data-x="practice">🧩 Practicar ${state.myColor ? 'mis errores' : 'los errores'} de esta partida (${state.gamePuzzles.length})</button>` : ''}
     ${moments.length ? `<h3>Momentos clave</h3><div class="moments">${moments.join('')}</div>` : ''}
-    ${state.opening ? `<p class="muted small center">${esc(state.opening.eco)} · ${esc(state.opening.name)}</p>` : ''}
+    ${state.opening ? `<p class="muted small center" title="${esc(state.opening.name)}">${esc(state.opening.eco)} · ${esc(nameEs(state.opening.name))}</p>` : ''}
+    <button class="ghost explore-btn" data-x="explore">🔎 Explorar la apertura de esta partida</button>
     <details class="legend"><summary>¿Qué significa cada símbolo?</summary>
       <ul>${SUMMARY_ORDER.map((k) => `<li><i class="badge" style="--c:${CLASSES[k].color}">${CLASSES[k].symbol}</i><b>${CLASSES[k].label}:</b> ${esc(CLASSES[k].desc)}</li>`).join('')}</ul>
       <p class="muted small">La <b>precisión</b> va de 0 a 100: 100 significa que todas tus jugadas fueron las del motor. La evaluación (+1.0, -2.5…) está en peones: positiva es mejor para las blancas, negativa para las negras. «M3» es mate en 3.</p>
@@ -729,6 +732,14 @@ $('#review-panel').addEventListener('click', (e) => {
   else if (x === 'nextkey') {
     const k = firstKey(p);
     if (k != null) goto(k);
+  } else if (x === 'explore') {
+    // abre el explorador de aperturas con la partida, parado en la jugada actual
+    // (o donde terminó la teoría, si se está en el resumen/inicio)
+    const ucis = state.moves.map((m) => m.lan);
+    const at = p > 0 ? p : Math.min(ucis.length, (state.book.length || 0) + 1);
+    trainer.explore(ucis, at, state.orientation);
+    location.hash = 'ejercicios';
+    window.scrollTo({ top: 0 });
   }
 });
 

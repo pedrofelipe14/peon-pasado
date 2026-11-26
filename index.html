@@ -37,13 +37,19 @@
         </div>
         <div id="mode-openings" class="mode" hidden>
           <div class="seg op-mode">
+            <button type="button" data-m="explore">Explorar</button>
             <button type="button" data-m="learn">Aprender</button>
             <button type="button" data-m="practice">Practicar</button>
             <button type="button" data-m="traps">Trampas</button>
           </div>
+          <div id="op-explore" class="mode" hidden></div>
           <div id="op-drill" class="mode">
             <div class="pz-options">
               <label>Apertura <select id="op-family"></select></label>
+            </div>
+            <div class="op-search">
+              <input id="op-search" type="search" autocomplete="off" placeholder="…o busca cualquier otra: najdorf, evans, londres…" aria-label="Buscar una apertura">
+              <div id="op-results" class="op-results" hidden></div>
             </div>
             <div id="op-card" class="explain"></div>
             <div id="op-actions" class="actions"></div>
@@ -124,7 +130,7 @@
       <h2 class="section-title">Y para entrenar</h2>
       <div class="features">
         <button type="button" class="feature" data-go="tactics"><span class="f-icon">⚡</span><b>Táctica</b><span>Ejercicios de lichess por tema y dificultad, o hechos con tus propios errores.</span></button>
-        <button type="button" class="feature" data-go="openings:learn"><span class="f-icon">📖</span><b>Aperturas</b><span>19 aperturas con su idea y sus planes. Juégalas con flechas o de memoria.</span></button>
+        <button type="button" class="feature" data-go="openings:explore"><span class="f-icon">📖</span><b>Aperturas</b><span>Juega lo que quieras y mira cómo se llama, qué dice la teoría, qué jugaron los maestros y qué piensa el motor.</span></button>
         <button type="button" class="feature" data-go="openings:traps"><span class="f-icon">🎣</span><b>Trampas</b><span>Las trampas más famosas: cómo tenderlas y cómo no caer en ellas.</span></button>
         <button type="button" class="feature" data-go="mates"><span class="f-icon">♚</span><b>Mates</b><span>Los mates básicos contra el motor y los patrones que más aparecen.</span></button>
       </div>

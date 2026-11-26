@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Chess } from 'chess.js';
+import { buildBook, bookToJson } from '../src/openingBook.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'data', 'openings');
@@ -44,5 +45,9 @@ for (const [k, v] of named) out[k] = [v[0], v[1], 1];
 mkdirSync(join(root, 'public'), { recursive: true });
 writeFileSync(join(root, 'public', 'openings.json'), JSON.stringify(out));
 writeFileSync(join(root, 'public', 'opening-lines.json'), JSON.stringify(lines));
+// libro por posición (para el explorador): se arma acá porque en el navegador tarda segundos
+const book = bookToJson(buildBook(lines));
+writeFileSync(join(root, 'public', 'opening-book.json'), JSON.stringify(book));
+console.log(`opening-book.json: ${Object.keys(book).length} positions`);
 console.log(`opening-lines.json: ${lines.length} lines`);
 console.log(`openings.json: ${Object.keys(out).length} positions`);

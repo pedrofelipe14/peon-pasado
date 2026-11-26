@@ -167,6 +167,7 @@ export function initTrainer() {
     store.set('pp:pz:mode', mode);
     document.querySelectorAll('.pz-modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
     for (const m of ['tactics', 'openings', 'mates']) $(`#mode-${m}`).hidden = m !== mode;
+    if (mode !== 'openings') modes.openings.hide();
     if (mode === 'tactics') {
       if (!st.loadedOnce) {
         st.loadedOnce = true;
@@ -414,6 +415,12 @@ export function initTrainer() {
       next();
     },
     refresh: renderSourceButtons,
+    /** Abre (la próxima vez que se muestre la pestaña) el explorador con una línea. */
+    explore(ucis, ply, orientation) {
+      modes.openings.explore(ucis, ply, orientation);
+      st.mode = 'openings';
+      store.set('pp:pz:mode', 'openings');
+    },
     /** Elige el modo que se abre la próxima vez que se muestra la pestaña. */
     preset(mode) {
       st.mode = mode;
